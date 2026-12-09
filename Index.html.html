@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little question 🐱</title>
+<meta name="claude:search" content="A cute soft pink interactive page that shyly asks a playful question: are you single? Tap YES for a heart burst, or keep tapping NO while the NO button shrinks, the YES button grows and the cat emoji changes faces. Floating hearts and sparkles drift over an animated pastel pink background. Similar to the classic runaway no button pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ffe4ef; --bg2:#ffd1e3; --bg3:#fff0f6;
+  --blob:#ffb8d4; --card:rgba(255,255,255,.88); --card-line:#fff;
+  --text:#7d2e53; --muted:#b4688c; --accent:#ff6fa5; --accent2:#ff9ec6;
+  --glow:rgba(255,111,165,.38); --halo:#ffe0ec;
+  --no-bg:#fff3f8; --no-text:#c4648e; --no-line:#ffc4da;
+  --shadow:0 24px 60px rgba(255,120,170,.28);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg1:#2b1423; --bg2:#3a1a2e; --bg3:#2f1626;
+    --blob:#7a2f56; --card:rgba(58,30,48,.88); --card-line:#5a2f48;
+    --text:#ffd9e8; --muted:#e79cbd; --accent:#ff7fb0; --accent2:#ffa6c9;
+    --glow:rgba(255,127,176,.32); --halo:#4d2540;
+    --no-bg:#43233a; --no-text:#f3a9c8; --no-line:#6b3556;
+    --shadow:0 24px 60px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#2b1423; --bg2:#3a1a2e; --bg3:#2f1626;
+  --blob:#7a2f56; --card:rgba(58,30,48,.88); --card-line:#5a2f48;
+  --text:#ffd9e8; --muted:#e79cbd; --accent:#ff7fb0; --accent2:#ffa6c9;
+  --glow:rgba(255,127,176,.32); --halo:#4d2540;
+  --no-bg:#43233a; --no-text:#f3a9c8; --no-line:#6b3556;
+  --shadow:0 24px 60px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg1);color:var(--text);
+  font-family:"Fredoka",ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
+
+/* background */
+.bg{position:fixed;inset:0;z-index:0;
+  background:linear-gradient(125deg,var(--bg1),var(--bg2),var(--bg3),var(--bg1));
+  background-size:300% 300%;animation:drift 20s ease-in-out infinite}
+.blob{position:absolute;border-radius:50%;background:var(--blob);filter:blur(60px);opacity:.55}
+.blob.a{width:48vmax;height:48vmax;left:-14vmax;top:-12vmax;animation:sway 16s ease-in-out infinite}
+.blob.b{width:40vmax;height:40vmax;right:-12vmax;bottom:-12vmax;animation:sway 19s ease-in-out -6s infinite reverse}
+.deco{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.fl{position:absolute;bottom:-8%;color:var(--accent2);opacity:0;animation:rise var(--d) linear var(--delay) infinite}
+.tw{position:absolute;color:var(--accent2);animation:twinkle var(--d) ease-in-out var(--delay) infinite}
+
+/* layout */
+.stage{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.card{--ys:1;--ns:1;width:min(100%,460px);text-align:center;background:var(--card);
+  border:2px solid var(--card-line);border-radius:38px;box-shadow:var(--shadow);
+  padding:clamp(24px,5vw,38px) clamp(18px,5vw,34px) clamp(26px,5vw,38px);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  animation:cardIn .9s cubic-bezier(.2,.9,.3,1.25) both}
+.card.shake{animation:shake .5s}
+
+.halo{width:132px;height:132px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--halo) 70%);
+  box-shadow:0 10px 30px var(--glow);animation:bob 2.8s ease-in-out infinite}
+.face{font-size:76px;line-height:1;display:inline-block;user-select:none;cursor:default}
+.face.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+
+h1{font-size:clamp(30px,8.4vw,42px);font-weight:600;line-height:1.12;margin:4px 0 8px;letter-spacing:-.01em}
+.note{min-height:2.7em;margin:0 0 20px;font-size:1.08rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;padding:0 4px}
+.note.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+
+.btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;min-height:64px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;cursor:pointer;
+  transition:font-size .5s cubic-bezier(.34,1.56,.64,1),padding .5s cubic-bezier(.34,1.56,.64,1),transform .18s,box-shadow .25s}
+button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.yes{font-size:calc(1.1rem * var(--ys));padding:.65em 1.4em;max-width:100%;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px var(--glow)}
+.yes:hover{transform:scale(1.05)}
+.yes:active{transform:scale(.95)}
+.yes.throb{animation:throb 1.4s ease-in-out infinite}
+.no{font-size:calc(1.1rem * var(--ns));padding:.65em 1.3em;min-height:30px;min-width:58px;
+  color:var(--no-text);background:var(--no-bg);border:2px solid var(--no-line)}
+.no:active{transform:scale(.9)}
+
+/* reveal */
+.reveal{display:none}
+.done .ask{display:none}
+.done .reveal{display:block}
+.reveal h2{font-size:clamp(28px,8vw,38px);font-weight:600;line-height:1.15;margin:6px 0 10px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.r2{font-size:clamp(20px,5.6vw,26px);font-weight:500;line-height:1.3;margin:0;color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
+.r2.show{opacity:1;transform:none}
+.cap{display:inline-block;margin:16px auto 0;padding:.45em 1.1em;border-radius:999px;font-size:clamp(17px,4.8vw,21px);font-weight:500;color:var(--text);background:var(--halo);opacity:0;transform:translateY(8px);transition:opacity .7s .9s,transform .7s .9s}
+.r2.show ~ .cap{opacity:1;transform:none}
+.beat{font-size:54px;margin:14px 0 4px;opacity:0;transition:opacity .6s}
+.r2.show ~ .beat{opacity:1;animation:beat 1s ease-in-out infinite}
+.again{margin-top:6px;padding:.4em .9em;font-size:.95rem;color:var(--muted);background:transparent;opacity:0;pointer-events:none;transition:opacity .6s}
+.r2.show ~ .again{opacity:.85;pointer-events:auto}
+
+.burst{position:fixed;z-index:5;pointer-events:none;font-size:var(--s);animation:burst 1.4s ease-out forwards}
+
+@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes sway{0%,100%{transform:translate(0,0)}50%{transform:translate(6vmax,4vmax)}}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}10%,85%{opacity:var(--o)}100%{transform:translate(var(--sw),-115vh) rotate(var(--r));opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.4);opacity:.15}50%{transform:scale(1);opacity:.85}}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes pop{0%{transform:scale(.5) rotate(-12deg);opacity:.3}60%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.28)}60%{transform:scale(1.05)}}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r));opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .bg,.blob,.halo,.yes.throb,.beat{animation:none!important}
+  .deco{display:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob a"></div><div class="blob b"></div></div>
+<div class="deco" id="deco" aria-hidden="true"></div>
+
+<main class="stage">
+  <section class="card" id="card">
+    <div class="halo"><span class="face" id="face" aria-hidden="true">🐱</span></div>
+
+    <div class="ask">
+      <h1>Are you single? 🥺</h1>
+      <p class="note" id="note" aria-live="polite">no pressure… okay, maybe a little 🙈</p>
+      <div class="btns">
+        <button class="yes" id="yes" type="button">YES 💗</button>
+        <button class="no" id="no" type="button">NO 🙈</button>
+      </div>
+    </div>
+
+    <div class="reveal" id="reveal" aria-live="polite">
+      <h2>Ohhh, really? 👀💕</h2>
+      <p class="r2" id="r2">So... can I get to know you better? 🥹</p>
+      <p class="cap">Type Ka lang na Mag sumtukan tayo</p>
+      <div class="beat" aria-hidden="true">💗</div>
+      <button class="again" id="again" type="button">↺ start over</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var card=$('#card'), face=$('#face'), note=$('#note'), yes=$('#yes'), no=$('#no'), r2=$('#r2');
+  var DEFAULT_NOTE = "no pressure… okay, maybe a little 🙈";
+  var msgs  = ["Awww, really? 🥺","Are you sure? 👀","Wait, let me ask again! 😭","Don't be shy! 🙈","Last chance! 🥹"];
+  var faces = ["🐱","😿","🙀","😭","😳","🥹"];
+  var extra = ["Okay, okay… I’ll just keep asking 😤💕","Psst… YES is right there 👉","That NO button is getting really tiny 😳","I can do this all day 🐱"];
+  var efaces = ["😼","🥺","🙈","😸"];
+  var n = 0;
+
+  function retrigger(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  function setFace(f){ face.textContent = f; retrigger(face); }
+  function setNote(t){ note.textContent = t; retrigger(note); }
+
+  /* floating hearts + sparkles */
+  var deco = $('#deco'), ico = ['💗','💕','✨','♡','✦','💖'], r = Math.random;
+  for (var i=0;i<16;i++){
+    var s = document.createElement('span'); s.className='fl'; s.textContent = ico[i%ico.length];
+    s.style.cssText = 'left:'+(r()*96)+'%;font-size:'+(14+r()*20)+'px;--d:'+(11+r()*10)+'s;--delay:'+(-r()*20)+'s;--sw:'+(r()*90-45)+'px;--r:'+(r()*60-30)+'deg;--o:'+(.35+r()*.4);
+    deco.appendChild(s);
+  }
+  for (var j=0;j<7;j++){
+    var t = document.createElement('span'); t.className='tw'; t.textContent = j%2 ? '✦' : '✨';
+    t.style.cssText = 'left:'+(r()*94)+'%;top:'+(r()*92)+'%;font-size:'+(12+r()*12)+'px;--d:'+(3+r()*3)+'s;--delay:'+(-r()*5)+'s';
+    deco.appendChild(t);
+  }
+
+  /* heart burst */
+  function burst(x,y,count){
+    var set = ['💗','💕','💖','💘','✨'];
+    for (var k=0;k<count;k++){
+      var h = document.createElement('span'); h.className='burst';
+      var a = r()*Math.PI*2, d = 90+r()*170;
+      h.textContent = set[Math.floor(r()*set.length)];
+      h.style.cssText = 'left:'+x+'px;top:'+y+'px;--s:'+(16+r()*22)+'px;--dx:'+(Math.cos(a)*d)+'px;--dy:'+(Math.sin(a)*d-40)+'px;--r:'+(r()*80-40)+'deg';
+      h.addEventListener('animationend', function(){ this.remove(); });
+      document.body.appendChild(h);
+    }
+  }
+
+  no.addEventListener('click', function(){
+    n++;
+    card.style.setProperty('--ys', Math.min(1+.32*n, 2.6));
+    card.style.setProperty('--ns', Math.max(1-.1*n, .5));
+    var m, f;
+    if (n <= msgs.length){ m = msgs[n-1]; f = faces[n]; }
+    else { var q=(n-msgs.length-1); m = extra[q%extra.length]; f = efaces[q%efaces.length]; }
+    setFace(f); setNote(m);
+    if (n === 3){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    if (n >= 3) yes.classList.add('throb');
+  });
+
+  yes.addEventListener('click', function(){
+    var b = yes.getBoundingClientRect();
+    burst(b.left+b.width/2, b.top+b.height/2, 22);
+    card.classList.add('done');
+    setFace('😻');
+    setTimeout(function(){
+      r2.classList.add('show');
+      var c = card.getBoundingClientRect();
+      burst(c.left+c.width/2, c.top+c.height*.45, 18);
+      var rounds = 0, iv = setInterval(function(){
+        burst(r()*window.innerWidth, r()*window.innerHeight*.6+40, 4);
+        if (++rounds > 10) clearInterval(iv);
+      }, 220);
+    }, 1800);
+  });
+
+  $('#again').addEventListener('click', function(){
+    n = 0;
+    card.classList.remove('done','shake');
+    card.style.setProperty('--ys',1); card.style.setProperty('--ns',1);
+    yes.classList.remove('throb'); r2.classList.remove('show');
+    setFace('🐱'); note.textContent = DEFAULT_NOTE;
+  });
+})();
+</script>
+</body>
+</html>
